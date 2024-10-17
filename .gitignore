@@ -41,3 +41,4 @@ lerna-debug.log*
 .testing.env
 .env
 /uploads/ai-recruiter-storage
+/.history
