@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 
 import { UsersModule } from './modules/users/users.module';
-import { MongooseModule } from '@nestjs/mongoose';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
@@ -27,7 +27,17 @@ import { NodeEnv } from './utils/enums/enum';
       rootPath: join(__dirname, '..', 'uploads'),
       serveRoot: '/uploads',
     }),
-    MongooseModule.forRoot(process.env.MONGO_DB_URI),
+    TypeOrmModule.forRoot({
+      type: 'postgres',
+      host: process.env.POSTGRES_HOST || 'localhost',
+      port: parseInt(process.env.POSTGRES_PORT, 10) || 5432,
+      username: process.env.POSTGRES_USER || 'postgres',
+      password: process.env.POSTGRES_PASSWORD || 'localdbpg!!!345',
+      database: process.env.POSTGRES_DB || 'brain_builder',
+      // entities: [User, AnotherEntity], // Register your entities here
+      synchronize: true, // Sync DB schema to match entities, useful for dev environments
+      autoLoadEntities: false,
+    }),
     AuthModule,
     UsersModule,
   ],

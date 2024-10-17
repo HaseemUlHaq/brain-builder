@@ -1,47 +1,81 @@
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  BeforeInsert,
+  OneToMany,
+  ManyToOne,
+} from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
-import * as mongoose from 'mongoose';
-import { Document } from 'mongoose';
 import * as bcrypt from 'bcrypt';
-import { type } from 'os';
-export const userSchema = new mongoose.Schema({
-  name: { type: String, required: false },
-  email: { type: String, required: true },
-  password: { type: String, required: false },
-  provider: { type: String, required: false },
-  providerId: { type: String, required: false },
-  isVerified: { type: Boolean, required: false, default: false },
-  isRecruiter: { type: Boolean, required: false, default: true },
-  company: { type: String, required: false },
-  designation: { type: String, required: false },
-});
-userSchema.pre('save', async function (next) {
-  this.id = uuidv4();
-  if (this.password) {
-    this.password = await bcrypt.hash(this.password, 10);
-  }
-  next();
-});
+import { Otp } from 'src/modules/otp/entities/otp.entity';
+import { Organization } from 'src/modules/organization/entities/organization.entity';
+import { Brain } from 'src/modules/brain/entities/brain.entity';
+import { Source } from 'src/modules/source/entities/source.entity';
 
-export interface Users extends Document {
-  name: string;
+@Entity('users')
+export class User {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ nullable: true })
+  name?: string;
+
+  @Column({ unique: true })
   email: string;
-  password: string;
-  provider: string;
+
+  @Column({ unique: true })
   providerId: string;
+
+  @Column({ nullable: true })
+  password?: string;
+
+  @Column({ default: false })
   isVerified: boolean;
-  designation: string;
-  company: string;
-  isRecruiter: boolean;
+
+  @Column({ default: false })
+  isDeleted: boolean;
+
+  @OneToMany(() => Otp, (otp) => otp.user)
+  otps: Otp[];
+
+  @ManyToOne(() => Organization, (organization) => organization.users, {
+    onDelete: 'CASCADE', // Optional: If an organization is deleted, the related users will be deleted as well
+  })
+  organization: Organization;
+
+  @OneToMany(() => Brain, (brain) => brain.user, {
+    onDelete: 'CASCADE',
+  })
+  brains: Brain[];
+
+  @OneToMany(() => Source, (source) => source.user, {
+    onDelete: 'CASCADE',
+  })
+  sources: Source[];
+
+  @Column({ nullable: true })
+  status: string;
+
+  @Column({ type: 'json', nullable: true })
+  meta: any;
+
+  // Hook to set the UUID and hash the password before inserting
+  @BeforeInsert()
+  async setDefaults() {
+    if (!this.id) {
+      this.id = uuidv4();
+    }
+    if (this.password) {
+      this.password = await bcrypt.hash(this.password, 10); // Hash the password
+    }
+  }
 }
 
 export type UsersType = {
-  name?: String;
-  email: String;
-  password?: String;
-  provider?: String;
-  providerId?: String;
-  designation?: String;
-  company?: String;
-  isRecruiter?: Boolean;
-  isVerified?: Boolean;
+  name?: string;
+  email: string;
+  password?: string;
+  isVerified?: boolean;
+  providerId?: string;
 };

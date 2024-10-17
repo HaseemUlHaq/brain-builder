@@ -9,8 +9,6 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { decodeToken } from 'src/utils/jwt/token';
 import { JwtPayload } from '../auth/dto/auth.dto';
-import { EmployeeInformationDto } from './dto/employeeInformation.dto';
-import mongoose from 'mongoose';
 
 @Injectable()
 export class UsersService {
@@ -29,9 +27,6 @@ export class UsersService {
 
   async findAll() {
     try {
-      // await this.redis.set('key', 'Redis data!');
-      // const redisData = await this.redis.get("key");
-      // return redisData;
       return this.userRepositoryService.findAllUsers();
     } catch (error) {
       Logger.error(error, LOGGER_CONTEXT.SERVICE);

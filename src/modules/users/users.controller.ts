@@ -27,7 +27,6 @@ import { AuthGuard } from 'src/utils/config/auth.guard';
 import { Roles } from 'src/utils/config/roles.decorator';
 import { Response, Request, Express } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { EmployeeInformationDto } from './dto/employeeInformation.dto';
 import { decodeToken } from 'src/utils/jwt/token';
 
 @Controller('users')

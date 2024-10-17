@@ -39,7 +39,7 @@ export class OtpService {
     try {
       const user = await this.userRepo.findByEmail(otpObj.email);
       if (user) {
-        const otp = await this.otpRepo.getOtp(user._id, otpObj.code);
+        const otp = await this.otpRepo.getOtp(user.id, otpObj.code);
         const currentTime = dayjs().unix();
 
         if (otp && dayjs(currentTime).isAfter(Number(otp.expiry))) {
@@ -51,16 +51,14 @@ export class OtpService {
 
         if (otp && otp.status === OtpStatus.UNUSED) {
           await this.otpRepo.updateOtp(otp.id, OtpStatus.CONSUMED);
-          await this.userRepo.updateUserVerification(user._id, true);
+          await this.userRepo.updateUserVerification(user.id, true);
           let token = generateToken(user);
           return {
             token,
             user: {
-              _id: user._id,
+              id: user.id,
               name: user.name,
               email: user.email,
-              company: user.company,
-              isRecruiter: user.isRecruiter,
             },
           };
         } else {
@@ -89,9 +87,9 @@ export class OtpService {
         const otpData = {
           code: otp.code,
           expiry: otp.expires.toString(),
-          userId: user._id,
+          userId: user.id,
         };
-        await this.expireOtps(user._id, OtpStatus.CONSUMED);
+        await this.expireOtps(user.id, OtpStatus.CONSUMED);
         const createdOtp = await this.otpRepo.create(otpData);
         if (!process.env.DEFAULT_OTP) {
           const mailData = {
